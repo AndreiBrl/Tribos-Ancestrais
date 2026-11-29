@@ -5,6 +5,19 @@ import { BOOK_CHAPTERS } from "@/data/book";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+function formatChapterTitle(title: string) {
+	const words = title.trim().split(/\s+/);
+	if (words.length < 3) return title;
+	const splitIdx = Math.ceil(words.length / 2);
+	return (
+		<>
+			{words.slice(0, splitIdx).join(" ")}
+			<br />
+			{words.slice(splitIdx).join(" ")}
+		</>
+	);
+}
+
 export default function CapitulosPage() {
 	const { savedPage, showToast } = useGhibli();
 	const [loadedCards, setLoadedCards] = useState<Record<string, boolean>>({});
@@ -81,7 +94,7 @@ export default function CapitulosPage() {
 								>
 									<span className="card-inner">
 										<span className="card-num">{ch.number}</span>
-										<strong className="card-title">{ch.title}</strong>
+										<strong className="card-title">{formatChapterTitle(ch.title)}</strong>
 										{badge && <span className="card-badge">{badge}</span>}
 									</span>
 								</button>
@@ -98,7 +111,7 @@ export default function CapitulosPage() {
 							>
 								<span className="card-inner">
 									<span className="card-num">{ch.number}</span>
-									<strong className="card-title">{ch.title}</strong>
+									<strong className="card-title">{formatChapterTitle(ch.title)}</strong>
 									{badge && <span className="card-badge">{badge}</span>}
 								</span>
 							</Link>

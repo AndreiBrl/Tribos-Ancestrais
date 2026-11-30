@@ -1,23 +1,12 @@
 "use client";
 
 import { FadeImage } from "@/components/ui/FadeImage";
-import { useGhibli } from "@/context/GhibliContext";
 import { gsap } from "@/lib/gsap";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-
-const AUTHOR_SECRETS = [
-	"“No começo, eram só personagens malucos pulando por aí com fone de ouvido no máximo.”",
-	"“Goku de DBZ e idas ao cinema acenderam a faísca que hoje move cada capítulo de Tribos Ancestrais.”",
-	"“A história nasceu como livro puro — mas os cenários pediram tanto por imagens que virou mangá!”",
-	"“Entre linhas de código e estudos de desenho, o universo de Xa’ru ganha vida um quadro por vez.”",
-];
+import { useEffect, useRef } from "react";
 
 export default function SobrePage() {
-	const { copyText } = useGhibli();
-	const [secretIdx, setSecretIdx] = useState(0);
 	const stageRef = useRef<HTMLDivElement>(null);
-	const quoteRef = useRef<HTMLParagraphElement>(null);
 
 	useEffect(() => {
 		const el = stageRef.current;
@@ -31,17 +20,6 @@ export default function SobrePage() {
 		}, el);
 		return () => ctx.revert();
 	}, []);
-
-	const cycleSecret = () => {
-		setSecretIdx((prev) => (prev + 1) % AUTHOR_SECRETS.length);
-		if (quoteRef.current) {
-			gsap.fromTo(
-				quoteRef.current,
-				{ opacity: 0.3 },
-				{ opacity: 1, duration: 0.32, ease: "power2.out" },
-			);
-		}
-	};
 
 	return (
 		<section className="screen screen-inner active" data-screen="autor">
@@ -92,46 +70,11 @@ export default function SobrePage() {
 								de DBZ. Hoje sou um devorador de histórias em livros, mangás, séries e filmes.
 							</p>
 							<p>
-								Estudo para ser programador e, nas horas vagas, escrevo{" "}
+								Hoje sou desenvolvedor e, nas horas vagas, escrevo{" "}
 								<strong>Tribos Ancestrais</strong> — que nasceu de caminhadas pela rua com o fone no
 								máximo e música de ação, imaginando personagens malucos pulando por aí desde a
 								pandemia.
 							</p>
-						</div>
-
-						<FadeImage
-							className="organic-branch-divider"
-							src="/ghibli/organic-divider.png"
-							alt=""
-							aria-hidden="true"
-						/>
-
-						<div className="organic-oracle-stage">
-							<button
-								type="button"
-								className="oracle-spirit-btn"
-								onClick={cycleSecret}
-								aria-label="Tocar no espírito da floresta para outro segredo"
-							>
-								<FadeImage
-									className="oracle-spirit-img"
-									src="/ghibli/author-spirit.png"
-									alt="Espírito da floresta segurando um pergaminho"
-								/>
-							</button>
-							<div className="oracle-bubble">
-								<span className="oracle-tag">Segredo sussurrado</span>
-								<p className="oracle-quote" ref={quoteRef}>
-									{AUTHOR_SECRETS[secretIdx]}
-								</p>
-								<button
-									type="button"
-									className="ghibli-pill-btn is-secondary"
-									onClick={cycleSecret}
-								>
-									✨ Outro segredo do autor
-								</button>
-							</div>
 						</div>
 
 						<div className="prose-actions organic-actions">
@@ -143,16 +86,17 @@ export default function SobrePage() {
 							>
 								Instagram
 							</a>
-							<button
-								type="button"
-								className="ghibli-pill-btn is-secondary"
-								onClick={() => copyText("contatoandreibr@gmail.com", "E-mail copiado!")}
-							>
-								Copiar E-mail
-							</button>
 							<Link href="/apoie" className="ghibli-pill-btn is-secondary">
 								Apoiar o Mangá →
 							</Link>
+						</div>
+
+						<div className="mt-6 flex justify-center">
+							<FadeImage
+								className="oracle-spirit-img w-[108px]"
+								src="/ghibli/author-spirit.png"
+								alt="Espírito da floresta segurando um pergaminho"
+							/>
 						</div>
 					</div>
 				</div>

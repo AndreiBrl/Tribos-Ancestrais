@@ -1,4 +1,5 @@
 import { GhibliShell } from "@/components/GhibliShell";
+import { MicrosoftClarity } from "@/components/MicrosoftClarity";
 import { GhibliProvider } from "@/context/GhibliContext";
 import type { Metadata } from "next";
 import { Cinzel_Decorative, Nunito } from "next/font/google";
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
 				`}
 			</Script>
 			<body>
+				<MicrosoftClarity />
 				<GhibliProvider>
 					<GhibliShell>{children}</GhibliShell>
 				</GhibliProvider>

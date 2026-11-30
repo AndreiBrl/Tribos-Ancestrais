@@ -172,19 +172,17 @@ export function GhibliProvider({ children }: { children: ReactNode }) {
 				visitedSet.add(clamped);
 				const nextVisited = Array.from(visitedSet).sort((a, b) => a - b);
 
-				// Verifica se o leitor acabou de iniciar o próximo capítulo (ou concluiu o último)
+				// Insígnias só podem ser conquistadas em ordem sequencial (I -> II -> III -> ...)
 				const availableChapters = BOOK_CHAPTERS.filter((c) => c.available);
+				const nextChapterIdx = prev.completedChapters.length;
+				const ch = availableChapters[nextChapterIdx];
 				let newlyCompletedChapter: string | null = null;
 
-				for (let i = 0; i < availableChapters.length; i++) {
-					const ch = availableChapters[i];
-					if (prev.completedChapters.includes(ch.number)) continue;
-
-					const nextCh = availableChapters[i + 1];
+				if (ch && !prev.completedChapters.includes(ch.number)) {
+					const nextCh = availableChapters[nextChapterIdx + 1];
 					const startedNextChapter = nextCh ? clamped >= nextCh.startPage : false;
 					const finishedLastChapter = !nextCh && clamped >= ch.endPage;
 
-					// Verifica se visitou todas as páginas do capítulo OU iniciou o próximo tendo lido pelo menos a última página / avançado por ele
 					let visitedAllPages = true;
 					for (let p = ch.startPage; p <= ch.endPage; p++) {
 						if (!visitedSet.has(p)) {
@@ -196,7 +194,6 @@ export function GhibliProvider({ children }: { children: ReactNode }) {
 
 					if ((startedNextChapter && readIntoChapter) || (finishedLastChapter && visitedAllPages)) {
 						newlyCompletedChapter = ch.number;
-						break;
 					}
 				}
 

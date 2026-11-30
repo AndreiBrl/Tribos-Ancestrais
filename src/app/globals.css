@@ -2586,8 +2586,8 @@ body[data-screen="ler"] .ghibli-branch-tab {
 	display: block;
 	width: min(460px, 86%);
 	height: auto;
-	border-radius: 14px;
-	box-shadow: 0 12px 26px rgba(24, 18, 12, 0.2);
+	border-radius: 0;
+	box-shadow: none;
 }
 
 .reader-book-cover-titles {
@@ -2630,8 +2630,8 @@ body[data-screen="ler"] .ghibli-branch-tab {
 	width: min(560px, 96%);
 	height: auto;
 	margin: 18px auto 22px;
-	border-radius: 12px;
-	box-shadow: 0 10px 24px rgba(26, 20, 14, 0.16);
+	border-radius: 0;
+	box-shadow: none;
 }
 
 .reader-book-spacer {

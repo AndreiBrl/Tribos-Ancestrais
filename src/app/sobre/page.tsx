@@ -91,9 +91,9 @@ export default function SobrePage() {
 							</Link>
 						</div>
 
-						<div className="mt-6 flex justify-center">
+						<div className="mx-auto mt-6 w-[92px] sm:w-[108px]">
 							<FadeImage
-								className="oracle-spirit-img w-[108px]"
+								className="oracle-spirit-img"
 								src="/ghibli/author-spirit.png"
 								alt="Espírito da floresta segurando um pergaminho"
 							/>

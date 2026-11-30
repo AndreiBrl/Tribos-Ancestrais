@@ -1,6 +1,12 @@
 "use client";
 
-import { TOTAL_BOOK_PAGES } from "@/data/book";
+import { BOOK_CHAPTERS, TOTAL_BOOK_PAGES } from "@/data/book";
+import {
+	type ChapterBadgeInfo,
+	INITIAL_TRAVELER_TITLE,
+	getBadgeForChapter,
+	pickRandomTitleForChapter,
+} from "@/data/progression";
 import {
 	type ReactNode,
 	createContext,
@@ -24,6 +30,20 @@ export interface ReaderPrefs {
 	textAlign: ReaderTextAlign;
 }
 
+export interface TribeProfile {
+	welcomeSeen: boolean;
+	currentTitle: string;
+	unlockedTitles: string[];
+	completedChapters: string[];
+	chapterTitles: Record<string, string>;
+	visitedPages: number[];
+}
+
+export interface PendingBadgeReward {
+	badge: ChapterBadgeInfo;
+	earnedTitle: string;
+}
+
 export const DEFAULT_READER_PREFS: ReaderPrefs = {
 	theme: "parchment",
 	fontSize: 1.12,
@@ -32,11 +52,22 @@ export const DEFAULT_READER_PREFS: ReaderPrefs = {
 	textAlign: "justify",
 };
 
+const DEFAULT_TRIBE_PROFILE: TribeProfile = {
+	welcomeSeen: false,
+	currentTitle: INITIAL_TRAVELER_TITLE,
+	unlockedTitles: [INITIAL_TRAVELER_TITLE],
+	completedChapters: [],
+	chapterTitles: {},
+	visitedPages: [],
+};
+
 const READER_PREFS_KEY = "ta-reader-prefs";
+const TRIBE_PROFILE_KEY = "ta-tribe-profile";
 
 interface GhibliContextValue {
 	savedPage: number;
 	setSavedPage: (page: number) => void;
+	recordPageVisit: (page: number) => void;
 	showToast: (message: string) => void;
 	copyText: (text: string, successMessage: string) => void;
 	toastMessage: string;
@@ -47,6 +78,12 @@ interface GhibliContextValue {
 	readerSettingsOpen: boolean;
 	openReaderSettings: () => void;
 	closeReaderSettings: () => void;
+	profile: TribeProfile;
+	profileHydrated: boolean;
+	dismissWelcome: () => void;
+	selectTitle: (title: string) => void;
+	pendingReward: PendingBadgeReward | null;
+	dismissReward: () => void;
 }
 
 const GhibliContext = createContext<GhibliContextValue | null>(null);
@@ -57,6 +94,9 @@ export function GhibliProvider({ children }: { children: ReactNode }) {
 	const [toastVisible, setToastVisible] = useState(false);
 	const [readerPrefs, setReaderPrefs] = useState<ReaderPrefs>(DEFAULT_READER_PREFS);
 	const [readerSettingsOpen, setReaderSettingsOpen] = useState(false);
+	const [profile, setProfile] = useState<TribeProfile>(DEFAULT_TRIBE_PROFILE);
+	const [profileHydrated, setProfileHydrated] = useState(false);
+	const [pendingReward, setPendingReward] = useState<PendingBadgeReward | null>(null);
 	const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	useEffect(() => {
@@ -84,6 +124,38 @@ export function GhibliProvider({ children }: { children: ReactNode }) {
 		} catch {
 			// ignore malformed storage
 		}
+
+		try {
+			const storedProfile = localStorage.getItem(TRIBE_PROFILE_KEY);
+			if (storedProfile) {
+				const parsed = JSON.parse(storedProfile) as Partial<TribeProfile>;
+				setProfile((prev) => ({
+					...prev,
+					...parsed,
+					unlockedTitles:
+						Array.isArray(parsed.unlockedTitles) && parsed.unlockedTitles.length > 0
+							? parsed.unlockedTitles
+							: prev.unlockedTitles,
+					completedChapters: Array.isArray(parsed.completedChapters)
+						? parsed.completedChapters
+						: prev.completedChapters,
+					chapterTitles:
+						parsed.chapterTitles && typeof parsed.chapterTitles === "object"
+							? parsed.chapterTitles
+							: prev.chapterTitles,
+					visitedPages: Array.isArray(parsed.visitedPages)
+						? parsed.visitedPages
+						: prev.visitedPages,
+				}));
+			}
+		} catch {
+			// ignore malformed storage
+		}
+		setProfileHydrated(true);
+	}, []);
+
+	const persistProfile = useCallback((next: TribeProfile) => {
+		localStorage.setItem(TRIBE_PROFILE_KEY, JSON.stringify(next));
 	}, []);
 
 	const setSavedPage = useCallback((page: number) => {
@@ -91,6 +163,103 @@ export function GhibliProvider({ children }: { children: ReactNode }) {
 		setSavedPageState(clamped);
 		localStorage.setItem("pagina", String(clamped));
 	}, []);
+
+	const recordPageVisit = useCallback(
+		(page: number) => {
+			const clamped = Math.max(0, Math.min(TOTAL_BOOK_PAGES, Math.round(page)));
+			setProfile((prev) => {
+				const visitedSet = new Set(prev.visitedPages);
+				visitedSet.add(clamped);
+				const nextVisited = Array.from(visitedSet).sort((a, b) => a - b);
+
+				// Verifica se o leitor acabou de iniciar o próximo capítulo (ou concluiu o último)
+				const availableChapters = BOOK_CHAPTERS.filter((c) => c.available);
+				let newlyCompletedChapter: string | null = null;
+
+				for (let i = 0; i < availableChapters.length; i++) {
+					const ch = availableChapters[i];
+					if (prev.completedChapters.includes(ch.number)) continue;
+
+					const nextCh = availableChapters[i + 1];
+					const startedNextChapter = nextCh ? clamped >= nextCh.startPage : false;
+					const finishedLastChapter = !nextCh && clamped >= ch.endPage;
+
+					// Verifica se visitou todas as páginas do capítulo OU iniciou o próximo tendo lido pelo menos a última página / avançado por ele
+					let visitedAllPages = true;
+					for (let p = ch.startPage; p <= ch.endPage; p++) {
+						if (!visitedSet.has(p)) {
+							visitedAllPages = false;
+							break;
+						}
+					}
+					const readIntoChapter = visitedSet.has(ch.endPage) || visitedAllPages;
+
+					if ((startedNextChapter && readIntoChapter) || (finishedLastChapter && visitedAllPages)) {
+						newlyCompletedChapter = ch.number;
+						break;
+					}
+				}
+
+				if (!newlyCompletedChapter) {
+					if (nextVisited.length === prev.visitedPages.length) return prev;
+					const updated: TribeProfile = { ...prev, visitedPages: nextVisited };
+					persistProfile(updated);
+					return updated;
+				}
+
+				const badge = getBadgeForChapter(newlyCompletedChapter);
+				const earnedTitle = pickRandomTitleForChapter(newlyCompletedChapter);
+				const nextCompleted = [...prev.completedChapters, newlyCompletedChapter];
+				const nextUnlocked = prev.unlockedTitles.includes(earnedTitle)
+					? prev.unlockedTitles
+					: [...prev.unlockedTitles, earnedTitle];
+				const nextChapterTitles = {
+					...prev.chapterTitles,
+					[newlyCompletedChapter]: earnedTitle,
+				};
+
+				const updated: TribeProfile = {
+					...prev,
+					currentTitle: earnedTitle,
+					unlockedTitles: nextUnlocked,
+					completedChapters: nextCompleted,
+					chapterTitles: nextChapterTitles,
+					visitedPages: nextVisited,
+				};
+				persistProfile(updated);
+
+				if (badge) {
+					queueMicrotask(() => setPendingReward({ badge, earnedTitle }));
+				}
+
+				return updated;
+			});
+		},
+		[persistProfile],
+	);
+
+	const dismissWelcome = useCallback(() => {
+		setProfile((prev) => {
+			if (prev.welcomeSeen) return prev;
+			const next: TribeProfile = { ...prev, welcomeSeen: true };
+			persistProfile(next);
+			return next;
+		});
+	}, [persistProfile]);
+
+	const selectTitle = useCallback(
+		(title: string) => {
+			setProfile((prev) => {
+				if (!prev.unlockedTitles.includes(title)) return prev;
+				const next: TribeProfile = { ...prev, currentTitle: title };
+				persistProfile(next);
+				return next;
+			});
+		},
+		[persistProfile],
+	);
+
+	const dismissReward = useCallback(() => setPendingReward(null), []);
 
 	const showToast = useCallback((message: string) => {
 		setToastMessage(message);
@@ -138,6 +307,7 @@ export function GhibliProvider({ children }: { children: ReactNode }) {
 			value={{
 				savedPage,
 				setSavedPage,
+				recordPageVisit,
 				showToast,
 				copyText,
 				toastMessage,
@@ -148,6 +318,12 @@ export function GhibliProvider({ children }: { children: ReactNode }) {
 				readerSettingsOpen,
 				openReaderSettings,
 				closeReaderSettings,
+				profile,
+				profileHydrated,
+				dismissWelcome,
+				selectTitle,
+				pendingReward,
+				dismissReward,
 			}}
 		>
 			{children}

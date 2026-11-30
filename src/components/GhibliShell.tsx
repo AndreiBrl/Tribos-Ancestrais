@@ -1,9 +1,13 @@
 "use client";
 
+import { BadgeRewardModal } from "@/components/ui/BadgeRewardModal";
 import { FadeImage } from "@/components/ui/FadeImage";
+import { ProfileAvatarIcon } from "@/components/ui/ProfileAvatarIcon";
 import { ReaderSettingsModal } from "@/components/ui/ReaderSettingsModal";
+import { WelcomeModal } from "@/components/ui/WelcomeModal";
 import { useGhibli } from "@/context/GhibliContext";
 import { gsap } from "@/lib/gsap";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -166,6 +170,7 @@ function screenFromPath(pathname: string): string {
 	if (pathname === "/mapa") return "mapa";
 	if (pathname === "/sobre") return "autor";
 	if (pathname === "/apoie") return "apoie";
+	if (pathname === "/perfil") return "perfil";
 	return "inicio";
 }
 
@@ -187,7 +192,7 @@ const BASE_CLOUDS: Omit<CloudSpec, "isFront">[] = [
 
 export function GhibliShell({ children }: { children: ReactNode }) {
 	const pathname = usePathname();
-	const { toastMessage, toastVisible } = useGhibli();
+	const { toastMessage, toastVisible, profile } = useGhibli();
 
 	const [manualMinutes, setManualMinutes] = useState<number | null>(null);
 	const [sliderMinutes, setSliderMinutes] = useState(540);
@@ -462,6 +467,16 @@ export function GhibliShell({ children }: { children: ReactNode }) {
 				</div>
 			</header>
 
+			{/* TOPO DIREITO DA ILHA: Botão de Perfil / Avatar */}
+			<Link
+				href="/perfil"
+				className="top-right-profile-btn"
+				aria-label={`Perfil do viajante — ${profile.currentTitle}`}
+				title={`Perfil: ${profile.currentTitle}`}
+			>
+				<ProfileAvatarIcon size={22} />
+			</Link>
+
 			{/* MODAL GENTIL DO CICLO DO CÉU */}
 			{modalMounted && (
 				<div
@@ -522,6 +537,8 @@ export function GhibliShell({ children }: { children: ReactNode }) {
 			{children}
 
 			<ReaderSettingsModal />
+			<WelcomeModal />
+			<BadgeRewardModal />
 
 			{/* Nuvens que passam na frente */}
 			<div

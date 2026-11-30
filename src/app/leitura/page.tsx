@@ -2,6 +2,7 @@
 
 import { BookPageRenderer } from "@/components/ui/BookPageRenderer";
 import { FadeImage } from "@/components/ui/FadeImage";
+import { ProfileAvatarIcon } from "@/components/ui/ProfileAvatarIcon";
 import { useGhibli } from "@/context/GhibliContext";
 import { BOOK_CHAPTERS, BOOK_PAGES, TOTAL_BOOK_PAGES, getChapterForPage } from "@/data/book";
 import { gsap } from "@/lib/gsap";
@@ -26,7 +27,7 @@ const LINE_HEIGHT_MAP = {
 
 function LeituraContent() {
 	const searchParams = useSearchParams();
-	const { setSavedPage, readerPrefs, openReaderSettings } = useGhibli();
+	const { setSavedPage, recordPageVisit, readerPrefs, openReaderSettings, profile } = useGhibli();
 
 	const [currentPage, setCurrentPage] = useState(0);
 	const [jumpValue, setJumpValue] = useState("0");
@@ -45,6 +46,7 @@ function LeituraContent() {
 			setCurrentPage(p);
 			setJumpValue(String(p));
 			setSavedPage(p);
+			recordPageVisit(p);
 			return;
 		}
 		const raw = localStorage.getItem("pagina");
@@ -53,7 +55,8 @@ function LeituraContent() {
 			Number.isFinite(parsed) && parsed >= 0 && parsed <= TOTAL_BOOK_PAGES ? Math.round(parsed) : 0;
 		setCurrentPage(p);
 		setJumpValue(String(p));
-	}, [pageParam, setSavedPage]);
+		recordPageVisit(p);
+	}, [pageParam, setSavedPage, recordPageVisit]);
 
 	const goToPage = useCallback(
 		(nextPage: number, direction: -1 | 0 | 1 = 0) => {
@@ -61,6 +64,7 @@ function LeituraContent() {
 			setCurrentPage(clamped);
 			setJumpValue(String(clamped));
 			setSavedPage(clamped);
+			recordPageVisit(clamped);
 			if (typeof window !== "undefined") {
 				const url = new URL(window.location.href);
 				url.searchParams.set("page", String(clamped));
@@ -77,7 +81,7 @@ function LeituraContent() {
 				);
 			}
 		},
-		[setSavedPage],
+		[setSavedPage, recordPageVisit],
 	);
 
 	const turn = useCallback(
@@ -170,41 +174,51 @@ function LeituraContent() {
 					<dialog open className="reader-drawer-panel" aria-label="Menu do Leitor">
 						<div className="drawer-head">
 							<h3>Diário da Tribo</h3>
-							<div className="drawer-head-actions">
-								<button
-									type="button"
-									className="drawer-gear-btn"
-									aria-label="Personalizar leitura"
-									title="Personalizar leitura"
-									onClick={() => {
-										closeDrawer();
-										openReaderSettings();
-									}}
+							<button
+								type="button"
+								className="sky-modal-close"
+								aria-label="Fechar menu"
+								onClick={closeDrawer}
+							>
+								✕
+							</button>
+						</div>
+
+						<div className="drawer-utility-row">
+							<Link
+								href="/perfil"
+								className="drawer-gear-btn"
+								aria-label={`Perfil do viajante — ${profile.currentTitle}`}
+								title={`Perfil: ${profile.currentTitle}`}
+								onClick={closeDrawer}
+							>
+								<ProfileAvatarIcon size={21} />
+							</Link>
+							<button
+								type="button"
+								className="drawer-gear-btn"
+								aria-label="Personalizar leitura"
+								title="Personalizar leitura"
+								onClick={() => {
+									closeDrawer();
+									openReaderSettings();
+								}}
+							>
+								<svg
+									viewBox="0 0 24 24"
+									width="21"
+									height="21"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="2"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+									aria-hidden="true"
 								>
-									<svg
-										viewBox="0 0 24 24"
-										width="21"
-										height="21"
-										fill="none"
-										stroke="currentColor"
-										strokeWidth="2"
-										strokeLinecap="round"
-										strokeLinejoin="round"
-										aria-hidden="true"
-									>
-										<circle cx="12" cy="12" r="3.2" />
-										<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-									</svg>
-								</button>
-								<button
-									type="button"
-									className="sky-modal-close"
-									aria-label="Fechar menu"
-									onClick={closeDrawer}
-								>
-									✕
-								</button>
-							</div>
+									<circle cx="12" cy="12" r="3.2" />
+									<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+								</svg>
+							</button>
 						</div>
 
 						<div className="drawer-nav-links">

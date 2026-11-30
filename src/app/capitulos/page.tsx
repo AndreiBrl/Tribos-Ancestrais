@@ -19,7 +19,7 @@ function formatChapterTitle(title: string) {
 }
 
 export default function CapitulosPage() {
-	const { savedPage, showToast } = useGhibli();
+	const { savedPage, showToast, openReaderSettings } = useGhibli();
 	const [loadedCards, setLoadedCards] = useState<Record<string, boolean>>({});
 
 	useEffect(() => {
@@ -45,7 +45,7 @@ export default function CapitulosPage() {
 	return (
 		<section className="screen screen-chapters active" data-screen="capitulos">
 			<div className="chapters-shell">
-				<header className="chapters-topbar">
+				<header className="chapters-topbar is-centered">
 					<Link href="/" className="ghibli-back-btn" aria-label="Voltar para a ilha">
 						<svg
 							viewBox="0 0 24 24"
@@ -66,6 +66,29 @@ export default function CapitulosPage() {
 					<div className="chapters-heading">
 						<h2>Capítulos</h2>
 					</div>
+
+					<button
+						type="button"
+						className="ghibli-gear-btn"
+						onClick={openReaderSettings}
+						aria-label="Personalizar leitura"
+						title="Personalizar leitura"
+					>
+						<svg
+							viewBox="0 0 24 24"
+							width="18"
+							height="18"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="2"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							aria-hidden="true"
+						>
+							<circle cx="12" cy="12" r="3.2" />
+							<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+						</svg>
+					</button>
 				</header>
 
 				<div className="chapters-grid" id="chapters-grid">

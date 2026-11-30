@@ -8,6 +8,7 @@ import { gsap } from "@/lib/gsap";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+	type CSSProperties,
 	type TouchEvent as ReactTouchEvent,
 	Suspense,
 	useCallback,
@@ -17,9 +18,15 @@ import {
 	useState,
 } from "react";
 
+const LINE_HEIGHT_MAP = {
+	compact: 1.5,
+	comfortable: 1.78,
+	airy: 2.08,
+} as const;
+
 function LeituraContent() {
 	const searchParams = useSearchParams();
-	const { setSavedPage } = useGhibli();
+	const { setSavedPage, readerPrefs, openReaderSettings } = useGhibli();
 
 	const [currentPage, setCurrentPage] = useState(0);
 	const [jumpValue, setJumpValue] = useState("0");
@@ -163,14 +170,41 @@ function LeituraContent() {
 					<dialog open className="reader-drawer-panel" aria-label="Menu do Leitor">
 						<div className="drawer-head">
 							<h3>Diário da Tribo</h3>
-							<button
-								type="button"
-								className="sky-modal-close"
-								aria-label="Fechar menu"
-								onClick={closeDrawer}
-							>
-								✕
-							</button>
+							<div className="drawer-head-actions">
+								<button
+									type="button"
+									className="sky-modal-close"
+									aria-label="Personalizar leitura"
+									title="Personalizar leitura"
+									onClick={() => {
+										closeDrawer();
+										openReaderSettings();
+									}}
+								>
+									<svg
+										viewBox="0 0 24 24"
+										width="16"
+										height="16"
+										fill="none"
+										stroke="currentColor"
+										strokeWidth="2"
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										aria-hidden="true"
+									>
+										<circle cx="12" cy="12" r="3.2" />
+										<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+									</svg>
+								</button>
+								<button
+									type="button"
+									className="sky-modal-close"
+									aria-label="Fechar menu"
+									onClick={closeDrawer}
+								>
+									✕
+								</button>
+							</div>
 						</div>
 
 						<div className="drawer-nav-links">
@@ -206,7 +240,12 @@ function LeituraContent() {
 			<section className="screen screen-inner active" data-screen="ler" ref={screenRef}>
 				<div className="inner-shell reader-shell">
 					<header className="chapters-topbar reader-topbar">
-						<div className="reader-meta">
+						<button
+							type="button"
+							className="reader-meta reader-meta-trigger"
+							onClick={openDrawer}
+							aria-label="Abrir menu de capítulos"
+						>
 							<h2 id="reader-ch-title">
 								{currentPage === 0 ? (
 									"Prólogo — Tribos Ancestrais"
@@ -220,7 +259,7 @@ function LeituraContent() {
 							<p id="reader-page-meta">
 								Página {currentPage} de {TOTAL_BOOK_PAGES}
 							</p>
-						</div>
+						</button>
 
 						<div className="reader-top-arrows">
 							<button
@@ -291,6 +330,19 @@ function LeituraContent() {
 					<article
 						className="ghibli-parchment reader-paper"
 						id="reader-paper"
+						data-paper-theme={readerPrefs.theme}
+						style={
+							{
+								"--reader-font-size": `${readerPrefs.fontSize}rem`,
+								"--reader-line-height": String(LINE_HEIGHT_MAP[readerPrefs.lineHeight]),
+								"--reader-font-family":
+									readerPrefs.fontFamily === "serif"
+										? '"Garamond", Georgia, "Times New Roman", serif'
+										: "var(--f-ui)",
+								"--reader-text-align": readerPrefs.textAlign,
+								"--reader-text-indent": readerPrefs.textAlign === "justify" ? "28px" : "0px",
+							} as CSSProperties
+						}
 						ref={paperRef}
 						onTouchStart={handleTouchStart}
 						onTouchEnd={handleTouchEnd}

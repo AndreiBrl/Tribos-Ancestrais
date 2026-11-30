@@ -1,6 +1,7 @@
 "use client";
 
 import { FadeImage } from "@/components/ui/FadeImage";
+import { ReaderSettingsModal } from "@/components/ui/ReaderSettingsModal";
 import { useGhibli } from "@/context/GhibliContext";
 import { gsap } from "@/lib/gsap";
 import { usePathname } from "next/navigation";
@@ -519,6 +520,8 @@ export function GhibliShell({ children }: { children: ReactNode }) {
 			)}
 
 			{children}
+
+			<ReaderSettingsModal />
 
 			{/* Nuvens que passam na frente */}
 			<div

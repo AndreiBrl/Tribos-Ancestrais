@@ -173,7 +173,7 @@ function LeituraContent() {
 							<div className="drawer-head-actions">
 								<button
 									type="button"
-									className="sky-modal-close"
+									className="drawer-gear-btn"
 									aria-label="Personalizar leitura"
 									title="Personalizar leitura"
 									onClick={() => {
@@ -183,8 +183,8 @@ function LeituraContent() {
 								>
 									<svg
 										viewBox="0 0 24 24"
-										width="16"
-										height="16"
+										width="21"
+										height="21"
 										fill="none"
 										stroke="currentColor"
 										strokeWidth="2"

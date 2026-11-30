@@ -76,8 +76,8 @@ export default function CapitulosPage() {
 					>
 						<svg
 							viewBox="0 0 24 24"
-							width="18"
-							height="18"
+							width="22"
+							height="22"
 							fill="none"
 							stroke="currentColor"
 							strokeWidth="2"

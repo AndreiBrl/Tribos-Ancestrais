@@ -1,5 +1,14 @@
 import { FadeNextImage } from "@/components/ui/FadeNextImage";
-import type { BookPageData, PageBlock, ParagraphSegment } from "@/data/book";
+import {
+	BOOK_CHAPTERS,
+	type BookPageData,
+	type PageBlock,
+	type ParagraphSegment,
+} from "@/data/book";
+
+const CHAPTER_START_SET = new Set(
+	BOOK_CHAPTERS.filter((ch) => ch.available).map((ch) => ch.startPage),
+);
 
 interface BookPageRendererProps {
 	pageData: BookPageData;
@@ -12,7 +21,12 @@ function renderSegment(segment: ParagraphSegment, index: number) {
 	return <i key={`italic-${index}`}>{segment.italic}</i>;
 }
 
-function renderBlock(block: PageBlock, index: number, pageNumber: number) {
+function renderBlock(
+	block: PageBlock,
+	index: number,
+	pageNumber: number,
+	isChapterDropCap: boolean,
+) {
 	const key = `page-${pageNumber}-block-${index}`;
 
 	switch (block.type) {
@@ -38,7 +52,10 @@ function renderBlock(block: PageBlock, index: number, pageNumber: number) {
 
 		case "paragraph":
 			return (
-				<p key={key} className="reader-book-paragraph">
+				<p
+					key={key}
+					className={`reader-book-paragraph${isChapterDropCap ? " is-chapter-dropcap" : ""}`}
+				>
 					{block.segments.map((segment, segIdx) => renderSegment(segment, segIdx))}
 				</p>
 			);
@@ -82,9 +99,16 @@ function renderBlock(block: PageBlock, index: number, pageNumber: number) {
 }
 
 export function BookPageRenderer({ pageData }: BookPageRendererProps) {
+	const isChapterStart = CHAPTER_START_SET.has(pageData.pageNumber);
+	const firstParagraphIdx = isChapterStart
+		? pageData.blocks.findIndex((b) => b.type === "paragraph")
+		: -1;
+
 	return (
 		<div className="reader-book-content">
-			{pageData.blocks.map((block, index) => renderBlock(block, index, pageData.pageNumber))}
+			{pageData.blocks.map((block, index) =>
+				renderBlock(block, index, pageData.pageNumber, index === firstParagraphIdx),
+			)}
 		</div>
 	);
 }

@@ -3434,3 +3434,15 @@ body[data-screen="ler"] .ghibli-branch-tab {
 	background: #fff7da;
 	box-shadow: 0 0 12px 3px rgba(255, 220, 130, 0.9);
 }
+
+/* Esconde instantaneamente o conteúdo da nova rota antes do paint enquanto o carregamento está ativo (zero flash!) */
+.route-stage[data-route-hidden="true"] {
+	opacity: 0;
+	pointer-events: none;
+	transition: none;
+}
+
+.route-stage[data-route-hidden="false"] {
+	opacity: 1;
+	transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -2,7 +2,7 @@
 
 import { BadgeRewardModal } from "@/components/ui/BadgeRewardModal";
 import { FadeImage } from "@/components/ui/FadeImage";
-import { IslandSplashLoader } from "@/components/ui/IslandSplashLoader";
+import { IslandSplashLoader, routeNeedsSplash } from "@/components/ui/IslandSplashLoader";
 import { ProfileAvatarIcon } from "@/components/ui/ProfileAvatarIcon";
 import { ReaderSettingsModal } from "@/components/ui/ReaderSettingsModal";
 import { WelcomeModal } from "@/components/ui/WelcomeModal";
@@ -193,7 +193,8 @@ const BASE_CLOUDS: Omit<CloudSpec, "isFront">[] = [
 
 export function GhibliShell({ children }: { children: ReactNode }) {
 	const pathname = usePathname();
-	const { toastMessage, toastVisible, profile, splashDone } = useGhibli();
+	const { toastMessage, toastVisible, profile, splashReadyPath } = useGhibli();
+	const isRouteHidden = routeNeedsSplash(pathname) && splashReadyPath !== pathname;
 
 	const [manualMinutes, setManualMinutes] = useState<number | null>(null);
 	const [sliderMinutes, setSliderMinutes] = useState(540);
@@ -223,8 +224,8 @@ export function GhibliShell({ children }: { children: ReactNode }) {
 	}, [pathname]);
 
 	useEffect(() => {
-		document.documentElement.dataset.splashReady = splashDone ? "true" : "false";
-	}, [splashDone]);
+		document.documentElement.dataset.splashReady = isRouteHidden ? "false" : "true";
+	}, [isRouteHidden]);
 
 	// Initialize clouds on client so random front/back matches Prototype 5 without hydration mismatch
 	useEffect(() => {
@@ -438,7 +439,12 @@ export function GhibliShell({ children }: { children: ReactNode }) {
 			</div>
 
 			{/* TOPO ESQUERDO: Título + Botão de Configuração */}
-			<header className="top-left-bar">
+			<header
+				className="top-left-bar"
+				style={
+					isRouteHidden ? { opacity: 0, pointerEvents: "none", transition: "none" } : undefined
+				}
+			>
 				<button
 					type="button"
 					className="cfg-btn"
@@ -476,6 +482,9 @@ export function GhibliShell({ children }: { children: ReactNode }) {
 			<Link
 				href="/perfil"
 				className="top-right-profile-btn"
+				style={
+					isRouteHidden ? { opacity: 0, pointerEvents: "none", transition: "none" } : undefined
+				}
 				aria-label={`Perfil do viajante — ${profile.currentTitle}`}
 				title={`Perfil: ${profile.currentTitle}`}
 			>
@@ -539,7 +548,9 @@ export function GhibliShell({ children }: { children: ReactNode }) {
 				</div>
 			)}
 
-			{children}
+			<div className="route-stage" data-route-hidden={isRouteHidden ? "true" : "false"}>
+				{children}
+			</div>
 
 			<IslandSplashLoader />
 			<ReaderSettingsModal />

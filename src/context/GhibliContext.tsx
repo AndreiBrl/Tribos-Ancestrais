@@ -80,8 +80,9 @@ interface GhibliContextValue {
 	closeReaderSettings: () => void;
 	profile: TribeProfile;
 	profileHydrated: boolean;
+	splashReadyPath: string | null;
+	setSplashReadyPath: (path: string | null) => void;
 	splashDone: boolean;
-	setSplashDone: (done: boolean) => void;
 	markSplashDone: () => void;
 	dismissWelcome: () => void;
 	selectTitle: (title: string) => void;
@@ -99,11 +100,16 @@ export function GhibliProvider({ children }: { children: ReactNode }) {
 	const [readerSettingsOpen, setReaderSettingsOpen] = useState(false);
 	const [profile, setProfile] = useState<TribeProfile>(DEFAULT_TRIBE_PROFILE);
 	const [profileHydrated, setProfileHydrated] = useState(false);
-	const [splashDone, setSplashDone] = useState(false);
+	const [splashReadyPath, setSplashReadyPath] = useState<string | null>(null);
 	const [pendingReward, setPendingReward] = useState<PendingBadgeReward | null>(null);
 	const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-	const markSplashDone = useCallback(() => setSplashDone(true), []);
+	const splashDone = splashReadyPath !== null;
+	const markSplashDone = useCallback(() => {
+		if (typeof window !== "undefined") {
+			setSplashReadyPath(window.location.pathname);
+		}
+	}, []);
 
 	useEffect(() => {
 		const raw = localStorage.getItem("pagina");
@@ -323,8 +329,9 @@ export function GhibliProvider({ children }: { children: ReactNode }) {
 				closeReaderSettings,
 				profile,
 				profileHydrated,
+				splashReadyPath,
+				setSplashReadyPath,
 				splashDone,
-				setSplashDone,
 				markSplashDone,
 				dismissWelcome,
 				selectTitle,

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 type LoaderVariant = "runes" | "ember" | "emblem";
 
-const ROUTE_ASSETS: Record<string, string[]> = {
+export const SPLASH_ROUTE_ASSETS: Record<string, string[]> = {
 	"/": [
 		"/ghibli/floating-island.png",
 		"/ghibli/magic-orb.png",
@@ -36,6 +36,17 @@ const ROUTE_ASSETS: Record<string, string[]> = {
 	],
 	"/leitura": ["/ghibli/menu-tab.png", "/img/capaEdit.png"],
 };
+
+export function routeNeedsSplash(pathname: string): boolean {
+	if (typeof window !== "undefined") {
+		const forced = new URLSearchParams(window.location.search).get("loader");
+		if (forced === "runes" || forced === "ember" || forced === "emblem") return true;
+		if (pathname === "/leitura") {
+			return sessionStorage.getItem("ta-leitura-splash") !== "1";
+		}
+	}
+	return Boolean(SPLASH_ROUTE_ASSETS[pathname]);
+}
 
 const SECONDARY_ASSETS = [
 	"/ghibli/card-1.png",
@@ -79,9 +90,9 @@ function preloadImage(src: string): Promise<void> {
 
 export function IslandSplashLoader() {
 	const pathname = usePathname();
-	const { splashDone, setSplashDone } = useGhibli();
+	const { splashReadyPath, setSplashReadyPath } = useGhibli();
 
-	const [visible, setVisible] = useState(false);
+	const [fadingOut, setFadingOut] = useState(false);
 	const [variant, setVariant] = useState<LoaderVariant>("runes");
 	const [progress, setProgress] = useState(0);
 
@@ -89,22 +100,19 @@ export function IslandSplashLoader() {
 	const contentRef = useRef<HTMLDivElement>(null);
 	const secondaryPrefetchedRef = useRef(false);
 
+	// Síncrono no render: já nasce visível no exato frame da troca de rota (zero flash!)
+	const needsSplashNow = routeNeedsSplash(pathname) && splashReadyPath !== pathname;
+	const showOverlay = needsSplashNow || fadingOut;
+
 	useEffect(() => {
 		const params = new URLSearchParams(window.location.search);
 		const forcedParam = params.get("loader");
 		const hasForced =
 			forcedParam === "runes" || forcedParam === "ember" || forcedParam === "emblem";
 
-		const assets = ROUTE_ASSETS[pathname];
-		const isFirstLeitura =
-			pathname === "/leitura" && sessionStorage.getItem("ta-leitura-splash") !== "1";
-
-		// Roda sempre em /, /capitulos, /sobre e /apoie; em /leitura só na 1ª vez da sessão
-		const shouldRun = hasForced || (Boolean(assets) && (pathname !== "/leitura" || isFirstLeitura));
-
-		if (!shouldRun) {
-			setVisible(false);
-			setSplashDone(true);
+		if (!routeNeedsSplash(pathname)) {
+			setFadingOut(false);
+			setSplashReadyPath(pathname);
 			return;
 		}
 
@@ -113,23 +121,22 @@ export function IslandSplashLoader() {
 			: VARIANTS[Math.floor(Math.random() * VARIANTS.length)];
 		setVariant(chosen);
 		setProgress(0);
-		setSplashDone(false);
-		setVisible(true);
+		setFadingOut(false);
 
 		if (overlayRef.current) gsap.set(overlayRef.current, { opacity: 1 });
 		if (contentRef.current) gsap.set(contentRef.current, { opacity: 1, y: 0, scale: 1 });
 
 		let cancelled = false;
-		const list = assets ?? ROUTE_ASSETS["/"];
+		const list = SPLASH_ROUTE_ASSETS[pathname] ?? SPLASH_ROUTE_ASSETS["/"];
 		let loadedCount = 0;
 		const total = list.length;
 
 		const minTimer = new Promise<void>((resolve) => {
-			window.setTimeout(resolve, pathname === "/" ? 1050 : 850);
+			window.setTimeout(resolve, pathname === "/" ? 1000 : 800);
 		});
 
 		const maxTimer = new Promise<void>((resolve) => {
-			window.setTimeout(resolve, 3200);
+			window.setTimeout(resolve, 3000);
 		});
 
 		const assetsDone = Promise.all(
@@ -148,7 +155,8 @@ export function IslandSplashLoader() {
 				sessionStorage.setItem("ta-leitura-splash", "1");
 			}
 			setProgress(100);
-			setSplashDone(true);
+			setFadingOut(true);
+			setSplashReadyPath(pathname);
 
 			const overlayEl = overlayRef.current;
 			const contentEl = contentRef.current;
@@ -156,27 +164,27 @@ export function IslandSplashLoader() {
 			if (overlayEl && contentEl) {
 				const tl = gsap.timeline({
 					onComplete: () => {
-						setVisible(false);
+						setFadingOut(false);
 					},
 				});
 				tl.to(
 					contentEl,
-					{ opacity: 0, y: -14, scale: 0.97, duration: 0.7, ease: "power2.inOut" },
-					0.08,
-				).to(overlayEl, { opacity: 0, duration: 0.8, ease: "power2.inOut" }, 0.16);
+					{ opacity: 0, y: -14, scale: 0.97, duration: 0.65, ease: "power2.inOut" },
+					0.06,
+				).to(overlayEl, { opacity: 0, duration: 0.75, ease: "power2.inOut" }, 0.14);
 			} else {
-				setVisible(false);
+				setFadingOut(false);
 			}
 		});
 
 		return () => {
 			cancelled = true;
 		};
-	}, [pathname, setSplashDone]);
+	}, [pathname, setSplashReadyPath]);
 
 	// Pré-carregamento silencioso das artes das outras telas (1 vez)
 	useEffect(() => {
-		if (!splashDone || secondaryPrefetchedRef.current) return;
+		if (!splashReadyPath || secondaryPrefetchedRef.current) return;
 		secondaryPrefetchedRef.current = true;
 		const timer = window.setTimeout(() => {
 			for (const src of SECONDARY_ASSETS) {
@@ -186,9 +194,9 @@ export function IslandSplashLoader() {
 			}
 		}, 1200);
 		return () => window.clearTimeout(timer);
-	}, [splashDone]);
+	}, [splashReadyPath]);
 
-	if (!visible) return null;
+	if (!showOverlay) return null;
 
 	const litRunes = Math.max(1, Math.round((progress / 100) * RUNES_GLYPHS.length));
 

@@ -3214,3 +3214,26 @@ body:not([data-screen="inicio"]) .top-right-profile-btn {
 	gap: 12px;
 	margin-bottom: 12px;
 }
+
+/* Remove destaque/contorno azul quadrado ao clicar ou tocar em imagens, links e botões */
+a,
+button,
+img {
+	-webkit-tap-highlight-color: transparent;
+}
+
+img {
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-user-drag: none;
+}
+
+a:focus:not(:focus-visible),
+button:focus:not(:focus-visible),
+img:focus,
+.island-hotspot:focus,
+.ghibli-card:focus,
+.ghibli-branch-tab:focus,
+.support-hearth-crest:focus {
+	outline: none;
+}

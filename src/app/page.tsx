@@ -20,7 +20,7 @@ function HotspotSparkles() {
 }
 
 export default function HomePage() {
-	const { savedPage } = useGhibli();
+	const { savedPage, splashDone } = useGhibli();
 	const [mushroomOnCave, setMushroomOnCave] = useState(false);
 	const [mushroomReady, setMushroomReady] = useState(false);
 	const stageRef = useRef<HTMLDivElement>(null);
@@ -36,15 +36,22 @@ export default function HomePage() {
 	useEffect(() => {
 		const el = stageRef.current;
 		if (!el) return;
+		if (!splashDone) {
+			gsap.set(el, { opacity: 0, y: 14, scale: 0.985 });
+			return;
+		}
 		const ctx = gsap.context(() => {
-			gsap.fromTo(
-				el,
-				{ opacity: 0, y: 18, scale: 0.98 },
-				{ opacity: 1, y: 0, scale: 1, duration: 0.75, ease: "power2.out" },
-			);
+			gsap.to(el, {
+				opacity: 1,
+				y: 0,
+				scale: 1,
+				duration: 1.05,
+				ease: "power2.out",
+				clearProps: "transform",
+			});
 		}, el);
 		return () => ctx.revert();
-	}, []);
+	}, [splashDone]);
 
 	const chapterIndex = useMemo(() => {
 		const ch = getChapterForPage(savedPage);

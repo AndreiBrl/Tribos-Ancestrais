@@ -4,8 +4,8 @@ import { useGhibli } from "@/context/GhibliContext";
 import { useEffect } from "react";
 
 export function WelcomeModal() {
-	const { profile, profileHydrated, dismissWelcome } = useGhibli();
-	const isOpen = profileHydrated && !profile.welcomeSeen;
+	const { profile, profileHydrated, splashDone, dismissWelcome } = useGhibli();
+	const isOpen = profileHydrated && splashDone && !profile.welcomeSeen;
 
 	useEffect(() => {
 		if (!isOpen) return;

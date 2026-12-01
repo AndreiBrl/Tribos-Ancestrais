@@ -2,6 +2,7 @@
 
 import { BadgeRewardModal } from "@/components/ui/BadgeRewardModal";
 import { FadeImage } from "@/components/ui/FadeImage";
+import { IslandSplashLoader } from "@/components/ui/IslandSplashLoader";
 import { ProfileAvatarIcon } from "@/components/ui/ProfileAvatarIcon";
 import { ReaderSettingsModal } from "@/components/ui/ReaderSettingsModal";
 import { WelcomeModal } from "@/components/ui/WelcomeModal";
@@ -192,7 +193,7 @@ const BASE_CLOUDS: Omit<CloudSpec, "isFront">[] = [
 
 export function GhibliShell({ children }: { children: ReactNode }) {
 	const pathname = usePathname();
-	const { toastMessage, toastVisible, profile } = useGhibli();
+	const { toastMessage, toastVisible, profile, splashDone } = useGhibli();
 
 	const [manualMinutes, setManualMinutes] = useState<number | null>(null);
 	const [sliderMinutes, setSliderMinutes] = useState(540);
@@ -220,6 +221,10 @@ export function GhibliShell({ children }: { children: ReactNode }) {
 	useEffect(() => {
 		document.body.dataset.screen = screenFromPath(pathname);
 	}, [pathname]);
+
+	useEffect(() => {
+		document.documentElement.dataset.splashReady = splashDone ? "true" : "false";
+	}, [splashDone]);
 
 	// Initialize clouds on client so random front/back matches Prototype 5 without hydration mismatch
 	useEffect(() => {
@@ -536,6 +541,7 @@ export function GhibliShell({ children }: { children: ReactNode }) {
 
 			{children}
 
+			<IslandSplashLoader />
 			<ReaderSettingsModal />
 			<WelcomeModal />
 			<BadgeRewardModal />

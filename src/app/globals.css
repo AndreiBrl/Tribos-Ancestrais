@@ -3237,3 +3237,190 @@ img:focus,
 .support-hearth-crest:focus {
 	outline: none;
 }
+
+/* =========================================================
+   TELA DE ABERTURA / CARREGAMENTO DA ILHA (3 WIDGETS RPG)
+   ========================================================= */
+html[data-splash-ready="false"] body[data-screen="inicio"] .top-left-bar,
+html[data-splash-ready="false"] body[data-screen="inicio"] .top-right-profile-btn {
+	opacity: 0;
+	pointer-events: none;
+}
+
+body[data-screen="inicio"] .top-left-bar,
+body[data-screen="inicio"] .top-right-profile-btn {
+	transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.splash-loader-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 75;
+	display: grid;
+	place-items: center;
+	padding: 24px;
+	background: radial-gradient(
+		circle at 50% 48%,
+		rgba(14, 24, 34, 0.14) 0%,
+		rgba(10, 18, 28, 0.34) 100%
+	);
+	pointer-events: all;
+}
+
+.splash-loader-inner {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 28px;
+	text-align: center;
+	animation: splashFadeIn 0.6s ease-out both;
+}
+
+@keyframes splashFadeIn {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.splash-brand {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	line-height: 1.04;
+	font-family: var(--f-display);
+	color: #faf4e1;
+	text-shadow: 0 4px 22px rgba(8, 16, 26, 0.55), 0 0 32px rgba(255, 224, 152, 0.25);
+}
+
+.splash-brand-top {
+	font-size: clamp(2.1rem, 6.2vw, 3.8rem);
+	font-weight: 900;
+	letter-spacing: 0.2em;
+	text-indent: 0.2em;
+}
+
+.splash-brand-bottom {
+	margin-top: 4px;
+	font-size: clamp(1.15rem, 3.1vw, 1.95rem);
+	font-weight: 700;
+	letter-spacing: 0.34em;
+	text-indent: 0.34em;
+	color: #f3e4be;
+}
+
+/* --- Variação 1: Runas tribais acendendo --- */
+.splash-widget-runes {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 14px;
+}
+
+.splash-rune-stone {
+	width: 32px;
+	height: 32px;
+	display: grid;
+	place-items: center;
+	border-radius: 52% 48% 55% 45% / 44% 56% 44% 56%;
+	border: 1px solid rgba(250, 243, 220, 0.28);
+	background: rgba(20, 32, 42, 0.32);
+	color: rgba(250, 243, 220, 0.36);
+	font-size: 0.92rem;
+	transition: color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
+}
+
+.splash-rune-stone.is-lit {
+	color: #fff8df;
+	background: rgba(214, 128, 48, 0.42);
+	border-color: rgba(255, 224, 146, 0.85);
+	box-shadow: 0 0 14px rgba(255, 206, 102, 0.72), inset 0 0 8px rgba(255, 232, 168, 0.45);
+	transform: translateY(-2px) scale(1.06);
+	animation: runePulse 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes runePulse {
+	from {
+		box-shadow: 0 0 10px rgba(255, 206, 102, 0.55);
+	}
+	to {
+		box-shadow: 0 0 20px rgba(255, 224, 146, 0.9);
+	}
+}
+
+/* --- Variação 2: Trilha orgânica com brasa na ponta --- */
+.splash-widget-ember {
+	width: min(260px, 68vw);
+}
+
+.splash-ember-track {
+	position: relative;
+	width: 100%;
+	height: 6px;
+	border-radius: 999px;
+	background: rgba(250, 243, 220, 0.2);
+	border: 1px solid rgba(250, 243, 220, 0.28);
+	overflow: visible;
+}
+
+.splash-ember-fill {
+	position: relative;
+	height: 100%;
+	border-radius: 999px;
+	background: linear-gradient(90deg, rgba(198, 92, 42, 0.75), #f5ba52, #fff4cc);
+	transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.splash-ember-spark {
+	position: absolute;
+	right: -5px;
+	top: 50%;
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+	transform: translateY(-50%);
+	background: #fff9e0;
+	box-shadow: 0 0 10px 2px #ffcf66, 0 0 22px 5px rgba(242, 128, 38, 0.75);
+}
+
+/* --- Variação 3: Emblema tribal girando com aura --- */
+.splash-widget-emblem {
+	position: relative;
+	width: 72px;
+	height: 72px;
+	display: grid;
+	place-items: center;
+}
+
+.splash-emblem-aura {
+	position: absolute;
+	inset: 4px;
+	border-radius: 50%;
+	background: radial-gradient(
+		circle,
+		rgba(255, 224, 148, 0.45) 0%,
+		rgba(218, 128, 48, 0.14) 55%,
+		transparent 78%
+	);
+	filter: blur(6px);
+	animation: hearthPulse 2.2s ease-in-out infinite;
+}
+
+.splash-emblem-ring {
+	width: 100%;
+	height: 100%;
+	animation: orbSpin 10s linear infinite;
+}
+
+.splash-emblem-core {
+	position: absolute;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #fff7da;
+	box-shadow: 0 0 12px 3px rgba(255, 220, 130, 0.9);
+}

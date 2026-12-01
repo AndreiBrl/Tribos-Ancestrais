@@ -81,6 +81,7 @@ interface GhibliContextValue {
 	profile: TribeProfile;
 	profileHydrated: boolean;
 	splashDone: boolean;
+	setSplashDone: (done: boolean) => void;
 	markSplashDone: () => void;
 	dismissWelcome: () => void;
 	selectTitle: (title: string) => void;
@@ -323,6 +324,7 @@ export function GhibliProvider({ children }: { children: ReactNode }) {
 				profile,
 				profileHydrated,
 				splashDone,
+				setSplashDone,
 				markSplashDone,
 				dismissWelcome,
 				selectTitle,

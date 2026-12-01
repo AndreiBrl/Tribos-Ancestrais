@@ -3242,14 +3242,24 @@ img:focus,
    TELA DE ABERTURA / CARREGAMENTO DA ILHA (3 WIDGETS RPG)
    ========================================================= */
 html[data-splash-ready="false"] body[data-screen="inicio"] .top-left-bar,
-html[data-splash-ready="false"] body[data-screen="inicio"] .top-right-profile-btn {
+html[data-splash-ready="false"] body[data-screen="inicio"] .top-right-profile-btn,
+html[data-splash-ready="false"] body[data-screen="autor"] .chapters-topbar,
+html[data-splash-ready="false"] body[data-screen="apoie"] .chapters-topbar,
+html[data-splash-ready="false"] body[data-screen="capitulos"] .chapters-shell,
+html[data-splash-ready="false"] body[data-screen="ler"] .reader-shell,
+html[data-splash-ready="false"] body[data-screen="ler"] .ghibli-branch-tab {
 	opacity: 0;
 	pointer-events: none;
 }
 
 body[data-screen="inicio"] .top-left-bar,
-body[data-screen="inicio"] .top-right-profile-btn {
-	transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+body[data-screen="inicio"] .top-right-profile-btn,
+body[data-screen="autor"] .chapters-topbar,
+body[data-screen="apoie"] .chapters-topbar,
+body[data-screen="capitulos"] .chapters-shell,
+body[data-screen="ler"] .reader-shell,
+body[data-screen="ler"] .ghibli-branch-tab {
+	transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .splash-loader-overlay {

@@ -14,7 +14,7 @@ const OFFERING_BLESSINGS = [
 ];
 
 export default function ApoiePage() {
-	const { copyText } = useGhibli();
+	const { copyText, splashDone } = useGhibli();
 	const [offeringCount, setOfferingCount] = useState(1);
 	const [blessing, setBlessing] = useState(
 		"Toque na fogueira ou no botão para enviar energia ao projeto!",
@@ -33,15 +33,21 @@ export default function ApoiePage() {
 	useEffect(() => {
 		const el = stageRef.current;
 		if (!el) return;
+		if (!splashDone) {
+			gsap.set(el, { opacity: 0, y: 14 });
+			return;
+		}
 		const ctx = gsap.context(() => {
-			gsap.fromTo(
-				el,
-				{ opacity: 0, y: 20 },
-				{ opacity: 1, y: 0, duration: 0.55, ease: "power2.out" },
-			);
+			gsap.to(el, {
+				opacity: 1,
+				y: 0,
+				duration: 0.72,
+				ease: "power2.out",
+				clearProps: "transform",
+			});
 		}, el);
 		return () => ctx.revert();
-	}, []);
+	}, [splashDone]);
 
 	const stokeFire = () => {
 		const next = offeringCount + 1;

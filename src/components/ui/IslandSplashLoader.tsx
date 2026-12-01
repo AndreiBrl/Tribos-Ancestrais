@@ -7,17 +7,35 @@ import { useEffect, useRef, useState } from "react";
 
 type LoaderVariant = "runes" | "ember" | "emblem";
 
-const ISLAND_ASSETS = [
-	"/ghibli/floating-island.png",
-	"/ghibli/magic-orb.png",
-	"/ghibli/mini-mushroom.png",
-	"/ghibli/mushroom-pipe-cave.png",
-	"/ghibli/chinu-ground.png",
-	"/ghibli/chinu-pipe-cave.png",
-	"/ghibli/chinu-basket.png",
-	"/ghibli/flames.png",
-	"/ghibli/stone-slab.png",
-];
+const ROUTE_ASSETS: Record<string, string[]> = {
+	"/": [
+		"/ghibli/floating-island.png",
+		"/ghibli/magic-orb.png",
+		"/ghibli/mini-mushroom.png",
+		"/ghibli/mushroom-pipe-cave.png",
+		"/ghibli/chinu-ground.png",
+		"/ghibli/chinu-pipe-cave.png",
+		"/ghibli/chinu-basket.png",
+		"/ghibli/flames.png",
+		"/ghibli/stone-slab.png",
+	],
+	"/sobre": ["/img/perfil.png", "/ghibli/author-wreath.png", "/ghibli/author-spirit.png"],
+	"/apoie": ["/ghibli/support-hearth.png", "/ghibli/organic-divider.png"],
+	"/capitulos": [
+		"/ghibli/card-1.png",
+		"/ghibli/card-2.png",
+		"/ghibli/card-3.png",
+		"/ghibli/card-4.png",
+		"/ghibli/card-5.png",
+		"/ghibli/card-6.png",
+		"/ghibli/card-7.png",
+		"/ghibli/card-8.png",
+		"/ghibli/card-9.png",
+		"/ghibli/card-10.png",
+		"/ghibli/card-11.png",
+	],
+	"/leitura": ["/ghibli/menu-tab.png", "/img/capaEdit.png"],
+};
 
 const SECONDARY_ASSETS = [
 	"/ghibli/card-1.png",
@@ -61,7 +79,7 @@ function preloadImage(src: string): Promise<void> {
 
 export function IslandSplashLoader() {
 	const pathname = usePathname();
-	const { splashDone, markSplashDone } = useGhibli();
+	const { splashDone, setSplashDone } = useGhibli();
 
 	const [visible, setVisible] = useState(false);
 	const [variant, setVariant] = useState<LoaderVariant>("runes");
@@ -69,20 +87,24 @@ export function IslandSplashLoader() {
 
 	const overlayRef = useRef<HTMLDivElement>(null);
 	const contentRef = useRef<HTMLDivElement>(null);
+	const secondaryPrefetchedRef = useRef(false);
 
 	useEffect(() => {
-		if (splashDone) return;
-
 		const params = new URLSearchParams(window.location.search);
 		const forcedParam = params.get("loader");
 		const hasForced =
 			forcedParam === "runes" || forcedParam === "ember" || forcedParam === "emblem";
 
-		const alreadySeen = sessionStorage.getItem("ta-splash-seen") === "1";
+		const assets = ROUTE_ASSETS[pathname];
+		const isFirstLeitura =
+			pathname === "/leitura" && sessionStorage.getItem("ta-leitura-splash") !== "1";
 
-		// Só roda na tela inicial (ou se forçado por ?loader=) e uma vez por sessão
-		if ((pathname !== "/" && !hasForced) || (alreadySeen && !hasForced)) {
-			markSplashDone();
+		// Roda sempre em /, /capitulos, /sobre e /apoie; em /leitura só na 1ª vez da sessão
+		const shouldRun = hasForced || (Boolean(assets) && (pathname !== "/leitura" || isFirstLeitura));
+
+		if (!shouldRun) {
+			setVisible(false);
+			setSplashDone(true);
 			return;
 		}
 
@@ -90,22 +112,28 @@ export function IslandSplashLoader() {
 			? forcedParam
 			: VARIANTS[Math.floor(Math.random() * VARIANTS.length)];
 		setVariant(chosen);
+		setProgress(0);
+		setSplashDone(false);
 		setVisible(true);
 
+		if (overlayRef.current) gsap.set(overlayRef.current, { opacity: 1 });
+		if (contentRef.current) gsap.set(contentRef.current, { opacity: 1, y: 0, scale: 1 });
+
 		let cancelled = false;
+		const list = assets ?? ROUTE_ASSETS["/"];
 		let loadedCount = 0;
-		const total = ISLAND_ASSETS.length;
+		const total = list.length;
 
 		const minTimer = new Promise<void>((resolve) => {
-			window.setTimeout(resolve, 1150);
+			window.setTimeout(resolve, pathname === "/" ? 1050 : 850);
 		});
 
 		const maxTimer = new Promise<void>((resolve) => {
-			window.setTimeout(resolve, 3400);
+			window.setTimeout(resolve, 3200);
 		});
 
 		const assetsDone = Promise.all(
-			ISLAND_ASSETS.map((src) =>
+			list.map((src) =>
 				preloadImage(src).then(() => {
 					if (cancelled) return;
 					loadedCount += 1;
@@ -116,11 +144,11 @@ export function IslandSplashLoader() {
 
 		Promise.all([minTimer, Promise.race([assetsDone, maxTimer])]).then(() => {
 			if (cancelled) return;
+			if (pathname === "/leitura") {
+				sessionStorage.setItem("ta-leitura-splash", "1");
+			}
 			setProgress(100);
-			sessionStorage.setItem("ta-splash-seen", "1");
-
-			// Dispara a revelação suave da ilha simultaneamente ao fade-out do splash
-			markSplashDone();
+			setSplashDone(true);
 
 			const overlayEl = overlayRef.current;
 			const contentEl = contentRef.current;
@@ -133,9 +161,9 @@ export function IslandSplashLoader() {
 				});
 				tl.to(
 					contentEl,
-					{ opacity: 0, y: -14, scale: 0.97, duration: 0.75, ease: "power2.inOut" },
-					0.1,
-				).to(overlayEl, { opacity: 0, duration: 0.85, ease: "power2.inOut" }, 0.18);
+					{ opacity: 0, y: -14, scale: 0.97, duration: 0.7, ease: "power2.inOut" },
+					0.08,
+				).to(overlayEl, { opacity: 0, duration: 0.8, ease: "power2.inOut" }, 0.16);
 			} else {
 				setVisible(false);
 			}
@@ -144,11 +172,12 @@ export function IslandSplashLoader() {
 		return () => {
 			cancelled = true;
 		};
-	}, [pathname, splashDone, markSplashDone]);
+	}, [pathname, setSplashDone]);
 
-	// Pré-carregamento silencioso das artes das outras telas após a ilha aparecer
+	// Pré-carregamento silencioso das artes das outras telas (1 vez)
 	useEffect(() => {
-		if (!splashDone) return;
+		if (!splashDone || secondaryPrefetchedRef.current) return;
+		secondaryPrefetchedRef.current = true;
 		const timer = window.setTimeout(() => {
 			for (const src of SECONDARY_ASSETS) {
 				const img = new window.Image();
@@ -176,7 +205,6 @@ export function IslandSplashLoader() {
 					<span className="splash-brand-bottom">ANCESTRAIS</span>
 				</div>
 
-				{/* Variação 1: Runas tribais acendendo em arco */}
 				{variant === "runes" && (
 					<div className="splash-widget-runes" aria-hidden="true">
 						{RUNES_GLYPHS.map((glyph, idx) => {
@@ -194,7 +222,6 @@ export function IslandSplashLoader() {
 					</div>
 				)}
 
-				{/* Variação 2: Trilha orgânica com brasa correndo na ponta */}
 				{variant === "ember" && (
 					<div className="splash-widget-ember" aria-hidden="true">
 						<div className="splash-ember-track">
@@ -205,7 +232,6 @@ export function IslandSplashLoader() {
 					</div>
 				)}
 
-				{/* Variação 3: Emblema tribal girando suavemente com aura */}
 				{variant === "emblem" && (
 					<div className="splash-widget-emblem" aria-hidden="true">
 						<span className="splash-emblem-aura" />

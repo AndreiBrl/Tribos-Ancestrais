@@ -1,25 +1,33 @@
 "use client";
 
 import { FadeImage } from "@/components/ui/FadeImage";
+import { useGhibli } from "@/context/GhibliContext";
 import { gsap } from "@/lib/gsap";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 export default function SobrePage() {
+	const { splashDone } = useGhibli();
 	const stageRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
 		const el = stageRef.current;
 		if (!el) return;
+		if (!splashDone) {
+			gsap.set(el, { opacity: 0, y: 14 });
+			return;
+		}
 		const ctx = gsap.context(() => {
-			gsap.fromTo(
-				el,
-				{ opacity: 0, y: 14 },
-				{ opacity: 1, y: 0, duration: 0.52, ease: "power2.out" },
-			);
+			gsap.to(el, {
+				opacity: 1,
+				y: 0,
+				duration: 0.72,
+				ease: "power2.out",
+				clearProps: "transform",
+			});
 		}, el);
 		return () => ctx.revert();
-	}, []);
+	}, [splashDone]);
 
 	return (
 		<section className="screen screen-inner active" data-screen="autor">
